@@ -1,0 +1,33 @@
+##
+## Example strfry router configuration
+## Syncs events from popular public relays
+##
+
+streams {
+    # Pull events from major public relays
+    public {
+        dir = "down"
+        urls = [
+            "wss://relay.damus.io"
+            "wss://nos.lol"
+            "wss://relay.nostr.band"
+            "wss://nostr.wine"
+        ]
+    }
+
+    # Optional: bi-directional sync with trusted relays
+    # trusted {
+    #     dir = "both"
+    #     urls = [
+    #         "wss://your-trusted-relay.com"
+    #     ]
+    # }
+
+    # Optional: push-only to backup relays
+    # backup {
+    #     dir = "up"
+    #     urls = [
+    #         "wss://your-backup-relay.com"
+    #     ]
+    # }
+}

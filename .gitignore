@@ -1,0 +1,18 @@
+# Test data
+test-data/
+strfry-db/
+
+# Local config (use examples instead)
+strfry.conf
+strfry-router.conf
+
+# Nix
+result
+result-*
+
+# Editor
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
