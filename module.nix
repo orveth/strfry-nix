@@ -17,7 +17,7 @@ let
     dbParams {
         # Maximum LMDB database size (bytes)
         maxreaders = 256
-        dbsize = ${toString cfg.dbSize}
+        mapsize = ${toString cfg.dbSize}
     }
 
     events {
@@ -55,7 +55,7 @@ let
         # Maximum number of subscriptions per connection
         maxWebsocketPayloadSize = 131072
         autoPingSeconds = 55
-        enableTcpKeepalive = true
+        enableTcpKeepalive = ${if cfg.enableTcpKeepalive then "true" else "false"}
 
         # Sync settings
         negentropy {
@@ -110,6 +110,12 @@ in {
       type = types.str;
       default = "";
       description = "HTTP header to use for real IP (for reverse proxy setups).";
+    };
+
+    enableTcpKeepalive = mkOption {
+      type = types.bool;
+      default = false;
+      description = "Enable TCP keep-alive to detect dropped connections.";
     };
 
     user = mkOption {
@@ -248,8 +254,9 @@ in {
     systemd.services.strfry-router = mkIf cfg.router.enable {
       description = "strfry router for relay synchronization";
       wantedBy = [ "multi-user.target" ];
-      after = [ "strfry.service" ];
+      after = [ "strfry.service" "network-online.target" ];
       requires = [ "strfry.service" ];
+      wants = [ "network-online.target" ];
 
       serviceConfig = {
         Type = "simple";
@@ -270,6 +277,7 @@ in {
         RestrictRealtime = true;
         RestrictNamespaces = true;
         LockPersonality = true;
+        MemoryDenyWriteExecute = true;
         RestrictAddressFamilies = [ "AF_INET" "AF_INET6" "AF_UNIX" ];
       };
     };
